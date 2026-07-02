@@ -16,3 +16,19 @@ export async function getWorkflows() {
   
     return response.json();
   }
+
+  export async function deleteWorkflow(id) {
+    await fetch(`${API_URL}/workflows/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  export async function updateWorkflow(id, name) {
+    await fetch(`${API_URL}/workflows/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name }),
+    });
+  }

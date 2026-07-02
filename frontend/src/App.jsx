@@ -1,13 +1,28 @@
 import { useEffect, useState } from "react";
-import { getWorkflows, createWorkflow } from "./api";
+import {
+  getWorkflows,
+  createWorkflow,
+  deleteWorkflow,
+  updateWorkflow,
+} from "./api";
 
 function App() {
   const [name, setName] = useState("");
   const [workflows, setWorkflows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   useEffect(() => {
     async function loadWorkflows() {
-      const data = await getWorkflows();
+      try{const data = await getWorkflows();
       setWorkflows(data);
+    } 
+    catch {
+      setError("Failed to load workflows")
+    }
+    finally{
+      setLoading(false);
+    }
     }
     loadWorkflows();
   }, []);
@@ -18,6 +33,24 @@ function App() {
     setWorkflows(data);
   
     setName("");
+  }
+
+  async function handleDelete(id) {
+    await deleteWorkflow(id);
+  
+    const data = await getWorkflows();
+    setWorkflows(data);
+  }
+
+  async function handleEdit(id) {
+    const newName = prompt("Enter new workflow name:");
+  
+    if (!newName) return;
+  
+    await updateWorkflow(id, newName);
+  
+    const data = await getWorkflows();
+    setWorkflows(data);
   }
 
   return (
@@ -34,8 +67,21 @@ function App() {
   Create Workflow
 </button>
   
+{loading && <p>Loading...</p>}
+{error && <p>{error}</p>}
+
       {workflows.map((workflow) => (
-        <p key={workflow.id}>{workflow.name}</p>
+        <div key={workflow.id}>
+        <span>{workflow.name}</span>
+      
+        <button onClick={() => handleDelete(workflow.id)}>
+          Delete
+        </button>
+
+        <button onClick={() => handleEdit(workflow.id)}>
+          Edit
+        </button>
+      </div>
       ))}
     </div>
   );
