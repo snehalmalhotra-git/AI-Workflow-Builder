@@ -16,4 +16,17 @@ model Workflow {
   id        Int      @id @default(autoincrement())
   name      String
   createdAt DateTime @default(now())
+
+  steps Step[]
+}
+
+model Step {
+  id         Int @id @default(autoincrement())
+  workflowId Int
+  prompt     String
+  result     String?
+  order      Int
+
+  workflow Workflow @relation(fields: [workflowId], references: [id])
+  createdAt DateTime @default(now())
 }
